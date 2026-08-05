@@ -1,0 +1,35 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+      direct:
+        auto-startup: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+jwt:
+  secret: Z2FsbGFlLW1hbGxhZS1jaS10ZXN0LXNlY3JldC1hdC1sZWFzdC0zMi1ieXRlcw==
+  access-token-expiration: 3600
+  refresh-token-expiration: 1209600
+
+app:
+  invite:
+    base-url: http://localhost:5173
+  oauth2:
+    onboarding-redirect-uri: http://localhost:5173/onboarding
+    home-redirect-uri: http://localhost:5173/home
+
+kakao:
+  local:
+    key: test-kakao-key
+
+openai:
+  api-key: test-openai-key
