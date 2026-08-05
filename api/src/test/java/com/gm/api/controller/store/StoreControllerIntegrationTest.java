@@ -75,7 +75,7 @@ import com.gm.db.domain.vote.session.repository.VoteSessionJpaRepository;
 @AutoConfigureMockMvc
 @Import(StoreControllerIntegrationTest.KakaoMockConfiguration.class)
 @Transactional
-class StoreControllerIntegrationTest {
+class StoreControllerIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     private static final String SEARCH_URI = "/api/stores/search";
     private static final String VALID_REQUEST = """

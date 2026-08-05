@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class VoteSessionIntegrationTest {
+class VoteSessionIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     private static final String VALID_REQUEST_BODY = """
             {

@@ -74,6 +74,7 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:16379}
+      password: ${REDIS_PASSWORD:}
 
   # RabbitMQ 설정. 값은 환경변수로 주입하고, 로컬 기본값만 여기에 둔다.
   # 로컬 브로커: docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:management
@@ -156,6 +157,10 @@ app:
     onboarding-redirect-uri: ${OAUTH_ONBOARDING_REDIRECT_URI:http://localhost:5173/onboarding}
     home-redirect-uri: ${OAUTH_HOME_REDIRECT_URI:http://localhost:5173/home}
 openai:
-  api-key: ${OPENAI_API_KEY:YOUR_OPENAI_API_KEY}
+  api-key: ${OPENAI_API_KEY:}
   model: ${OPENAI_MODEL:gpt-4o-mini}
   base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+
+kakao:
+  local:
+    key: ${KAKAO_LOCAL_KEY:}

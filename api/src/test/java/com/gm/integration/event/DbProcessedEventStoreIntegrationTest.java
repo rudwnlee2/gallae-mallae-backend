@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * save()는 INSERT를 커밋까지 미뤄 두 트랜잭션이 모두 통과할 수 있어 네이티브 INSERT를 쓴다.
  */
 @SpringBootTest(classes = ApiApplication.class)
-class DbProcessedEventStoreIntegrationTest {
+class DbProcessedEventStoreIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     @Autowired
     @Qualifier("dbProcessedEventStore")

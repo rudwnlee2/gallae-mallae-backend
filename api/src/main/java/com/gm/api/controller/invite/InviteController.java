@@ -62,7 +62,7 @@ public class InviteController {
             @PathVariable UUID groupId
     ) {
         String inviteCode = inviteService.create(groupId, principal.getUserId());
-        log.info("invite code is {}", inviteCode);
+        log.info("초대 코드 생성 완료: success=true");
         return ResponseEnvelope.success(InviteCreateResponse.of(inviteCode, inviteBaseUrl));
     }
 
@@ -78,7 +78,7 @@ public class InviteController {
      */
     @GetMapping("/api/invites/{inviteCode}")
     public ResponseEnvelope<InviteInfoResponse> getInfo(@PathVariable String inviteCode) {
-        log.info("get invite code is {}", inviteCode);
+        log.info("초대 정보 조회 요청: success=true");
         return ResponseEnvelope.success(InviteInfoResponse.from(inviteService.getInfo(inviteCode)));
     }
 
@@ -98,9 +98,8 @@ public class InviteController {
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @PathVariable String inviteCode
     ) {
-        log.info("컨트롤러 들어옴");
         GroupMember member = inviteService.join(inviteCode, principal.getUserId());
-        log.info("member is {}", member);
+        log.info("초대 코드 가입 완료: success=true");
         return ResponseEnvelope.success(GroupMemberResponse.from(member));
     }
 }

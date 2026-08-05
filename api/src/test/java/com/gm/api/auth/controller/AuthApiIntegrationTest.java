@@ -44,7 +44,7 @@ import com.gm.core.exception.CommonErrorCode;
 @SpringBootTest
 @AutoConfigureMockMvc
 @DisplayName("인증 API 통합 테스트")
-class AuthApiIntegrationTest {
+class AuthApiIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     private static final String EXCHANGE_CODE = "exchange-code";
     private static final String REFRESH_TOKEN = "refresh-token";

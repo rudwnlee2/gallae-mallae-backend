@@ -5,6 +5,8 @@
 dependencies {
     implementation project(':core')
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    testImplementation 'org.testcontainers:testcontainers:1.21.4'
 }
 
 tasks.register("prepareKotlinBuildScriptModel"){}

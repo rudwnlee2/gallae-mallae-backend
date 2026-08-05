@@ -44,6 +44,7 @@ public class VoteStompAuthenticationInterceptor implements ChannelInterceptor {
     private final JwtProvider jwtProvider;
     private final UserService userService;
     private final AccessTokenBlacklistRepository accessTokenBlacklistRepository;
+    private final WebSocketSessionRegistry sessionRegistry;
 
     /**
      * CONNECT 프레임의 Bearer Access Token, 로그아웃 폐기 여부와 회원 상태를 검증하고
@@ -92,6 +93,14 @@ public class VoteStompAuthenticationInterceptor implements ChannelInterceptor {
                     null,
                     List.of()
             ));
+            if (StringUtils.hasText(accessor.getSessionId())) {
+                sessionRegistry.register(
+                        accessor.getSessionId(),
+                        userId,
+                        accessTokenId,
+                        claims.getExpiration().toInstant()
+                );
+            }
             return message;
         } catch (JwtException | IllegalArgumentException | UserException exception) {
             throw new BadCredentialsException("유효하지 않은 WebSocket Access Token입니다.", exception);

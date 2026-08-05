@@ -23,6 +23,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 
 import com.gm.api.security.jwt.JwtProvider;
+import com.gm.api.websocket.WebSocketSessionRevoker;
 import com.gm.core.domain.auth.exception.AuthErrorCode;
 import com.gm.core.domain.auth.exception.AuthException;
 import com.gm.core.domain.auth.repository.AccessTokenBlacklistRepository;
@@ -52,6 +53,9 @@ class LogoutServiceTest {
             accessTokenBlacklistRepository;
 
     @Mock
+    private WebSocketSessionRevoker webSocketSessionRevoker;
+
+    @Mock
     private Claims accessClaims;
 
     @Mock
@@ -64,7 +68,8 @@ class LogoutServiceTest {
         logoutService = new LogoutService(
                 jwtProvider,
                 refreshTokenRepository,
-                accessTokenBlacklistRepository
+                accessTokenBlacklistRepository,
+                webSocketSessionRevoker
         );
     }
 

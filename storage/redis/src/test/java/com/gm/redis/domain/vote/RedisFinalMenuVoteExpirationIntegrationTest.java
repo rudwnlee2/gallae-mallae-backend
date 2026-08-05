@@ -13,6 +13,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.DockerImageName;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import com.gm.core.domain.vote.candidate.model.finalmenu.FinalMenuVoteCloseResult;
@@ -23,21 +25,17 @@ class RedisFinalMenuVoteExpirationIntegrationTest {
 
     private static final Duration TTL = Duration.ofHours(2);
     private static final Duration VOTING_DURATION = Duration.ofMillis(100);
-    private static Process redisProcess;
+    private static final GenericContainer<?> REDIS = new GenericContainer<>(
+            DockerImageName.parse("redis:7.4-alpine")
+    ).withExposedPorts(6379);
     private static LettuceConnectionFactory connectionFactory;
     private static StringRedisTemplate redisTemplate;
     private static RedisFinalMenuVoteRepository repository;
 
     @BeforeAll
     static void startRedis() throws Exception {
-        int port = availablePort();
-        redisProcess = new ProcessBuilder(
-                System.getenv().getOrDefault("REDIS_SERVER_PATH", "redis-server"),
-                "--port", String.valueOf(port), "--save", "", "--appendonly", "no")
-                .redirectErrorStream(true)
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .start();
-        connectionFactory = new LettuceConnectionFactory("127.0.0.1", port);
+        REDIS.start();
+        connectionFactory = new LettuceConnectionFactory(REDIS.getHost(), REDIS.getMappedPort(6379));
         connectionFactory.afterPropertiesSet();
         redisTemplate = new StringRedisTemplate(connectionFactory);
         redisTemplate.afterPropertiesSet();
@@ -53,7 +51,7 @@ class RedisFinalMenuVoteExpirationIntegrationTest {
     @AfterAll
     static void stopRedis() {
         if (connectionFactory != null) connectionFactory.destroy();
-        if (redisProcess != null) redisProcess.destroy();
+        REDIS.stop();
     }
 
     @Test

@@ -6,12 +6,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.web.socket.WebSocketHandler;
+import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
+import org.springframework.web.socket.handler.WebSocketHandlerDecoratorFactory;
+import org.springframework.web.socket.config.annotation.WebSocketTransportRegistration;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 import com.gm.api.websocket.VoteStompAuthenticationInterceptor;
 import com.gm.api.websocket.VoteStompSubscriptionInterceptor;
+import com.gm.api.websocket.WebSocketSessionRegistry;
 
 /**
  * 투표 실시간 이벤트용 STOMP 엔드포인트, 단일 서버 simple broker, inbound 보안 경계를 구성한다.
@@ -23,16 +28,19 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final VoteStompAuthenticationInterceptor authenticationInterceptor;
     private final VoteStompSubscriptionInterceptor subscriptionInterceptor;
+    private final WebSocketSessionRegistry sessionRegistry;
     private final List<String> allowedOrigins;
 
     public WebSocketConfig(
             VoteStompAuthenticationInterceptor authenticationInterceptor,
             VoteStompSubscriptionInterceptor subscriptionInterceptor,
+            WebSocketSessionRegistry sessionRegistry,
             @Value("${gm.web.allowed-origins:http://localhost:5173}")
             List<String> allowedOrigins
     ) {
         this.authenticationInterceptor = authenticationInterceptor;
         this.subscriptionInterceptor = subscriptionInterceptor;
+        this.sessionRegistry = sessionRegistry;
         this.allowedOrigins = allowedOrigins;
     }
 
@@ -65,5 +73,31 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
         registration.interceptors(authenticationInterceptor, subscriptionInterceptor);
+    }
+
+    @Override
+    public void configureWebSocketTransport(WebSocketTransportRegistration registration) {
+        registration.addDecoratorFactory(new WebSocketHandlerDecoratorFactory() {
+            @Override
+            public WebSocketHandler decorate(WebSocketHandler handler) {
+                return new WebSocketHandlerDecorator(handler) {
+                    @Override
+                    public void afterConnectionEstablished(org.springframework.web.socket.WebSocketSession session)
+                            throws Exception {
+                        sessionRegistry.attach(session);
+                        super.afterConnectionEstablished(session);
+                    }
+
+                    @Override
+                    public void afterConnectionClosed(
+                            org.springframework.web.socket.WebSocketSession session,
+                            org.springframework.web.socket.CloseStatus closeStatus
+                    ) throws Exception {
+                        sessionRegistry.remove(session.getId());
+                        super.afterConnectionClosed(session, closeStatus);
+                    }
+                };
+            }
+        });
     }
 }

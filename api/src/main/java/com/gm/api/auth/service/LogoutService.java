@@ -13,6 +13,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 
 import com.gm.api.security.jwt.JwtProvider;
+import com.gm.api.websocket.WebSocketSessionRevoker;
 import com.gm.core.domain.auth.exception.AuthErrorCode;
 import com.gm.core.domain.auth.exception.AuthException;
 import com.gm.core.domain.auth.repository.AccessTokenBlacklistRepository;
@@ -31,6 +32,7 @@ public class LogoutService {
     private final JwtProvider jwtProvider;
     private final RefreshTokenRepository refreshTokenRepository;
     private final AccessTokenBlacklistRepository accessTokenBlacklistRepository;
+    private final WebSocketSessionRevoker webSocketSessionRevoker;
 
     /**
      * 현재 기기에서 로그아웃한다.
@@ -70,6 +72,7 @@ public class LogoutService {
         }
 
         blacklistAccessToken(accessTokenId, accessClaims);
+        webSocketSessionRevoker.revokeByTokenId(accessTokenId);
 
         refreshTokenRepository.delete(refreshTokenId);
 

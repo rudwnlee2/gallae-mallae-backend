@@ -41,6 +41,11 @@ dependencies {
 
     // Security Test
     testImplementation 'org.springframework.security:spring-security-test'
+
+    // 실제 인프라가 필요한 Spring 통합 테스트는 Testcontainers로 실행한다.
+    testImplementation 'org.testcontainers:junit-jupiter:1.21.4'
+    testImplementation 'org.testcontainers:mysql:1.21.4'
+    testImplementation 'org.testcontainers:rabbitmq:1.21.4'
 }
 
 tasks.register("prepareKotlinBuildScriptModel"){}

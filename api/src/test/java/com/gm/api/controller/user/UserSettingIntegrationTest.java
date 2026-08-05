@@ -47,7 +47,7 @@ import com.gm.db.domain.user.repository.UserJpaRepository;
         "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 @AutoConfigureMockMvc
-class UserSettingIntegrationTest {
+class UserSettingIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     private static final String ONBOARDING_URI = "/api/users/me/onboarding";
     private static final String SETTINGS_URI = "/api/users/me/food-settings";

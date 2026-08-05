@@ -25,7 +25,7 @@ import com.gm.core.domain.user.model.UserStatus;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class UserControllerSecurityTest {
+class UserControllerSecurityTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     @Autowired
     private MockMvc mockMvc;

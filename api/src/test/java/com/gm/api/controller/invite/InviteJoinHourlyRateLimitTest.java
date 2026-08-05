@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.rate-limit.invite.join-per-minute=100",
         "app.rate-limit.invite.join-per-hour=3"
 })
-class InviteJoinHourlyRateLimitTest {
+class InviteJoinHourlyRateLimitTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     @Autowired
     private MockMvc mockMvc;

@@ -49,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class PreviousHistoryIntegrationTest {
+class PreviousHistoryIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     private static final String URI = "/api/users/me/previous-groups";
     private static final String DETAIL_URI =

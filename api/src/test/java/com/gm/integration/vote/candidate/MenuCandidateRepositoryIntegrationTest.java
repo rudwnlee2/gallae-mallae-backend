@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(classes = ApiApplication.class)
 @Transactional
-class MenuCandidateRepositoryIntegrationTest {
+class MenuCandidateRepositoryIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     @Autowired
     private EntityManager entityManager;

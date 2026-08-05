@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         }
 )
 @AutoConfigureMockMvc
-class CorsIntegrationTest {
+class CorsIntegrationTest extends com.gm.api.support.ApiIntegrationTestContainers {
 
     @Autowired
     private MockMvc mockMvc;
@@ -35,7 +35,7 @@ class CorsIntegrationTest {
     void preflightFromConfiguredFrontendOrigin_isAllowed() throws Exception {
         mockMvc.perform(options("/api/groups")
                         .header("Origin", "http://localhost:5173")
-                        .header("Access-Control-Request-Method", "GET")
+                        .header("Access-Control-Request-Method", "PATCH")
                         .header("Access-Control-Request-Headers", "authorization,content-type"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(

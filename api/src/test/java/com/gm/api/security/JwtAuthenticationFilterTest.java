@@ -200,7 +200,7 @@ class JwtAuthenticationFilterTest {
     @DisplayName("만료되거나 유효하지 않은 JWT이면 인증 정보를 등록하지 않는다")
     void doesNotAuthenticateInvalidToken() throws Exception {
         // given
-        when(jwtProvider.validate(ACCESS_TOKEN))
+        when(jwtProvider.validateAccessToken(ACCESS_TOKEN))
                 .thenThrow(new JwtException("Invalid token"));
 
         // when
@@ -212,6 +212,8 @@ class JwtAuthenticationFilterTest {
         ).isNull();
 
         verify(jwtProvider)
+                .validateAccessToken(ACCESS_TOKEN);
+        verify(jwtProvider, never())
                 .validate(ACCESS_TOKEN);
         verify(accessTokenBlacklistRepository, never())
                 .exists(ACCESS_TOKEN_ID);

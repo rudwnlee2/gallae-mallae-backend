@@ -18,6 +18,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.DockerImageName;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,31 +31,17 @@ class RedisProcessedEventStoreIntegrationTest {
 
     private static final String KEY_PREFIX = "mq:evt:";
 
-    private static Process redisProcess;
+    private static final GenericContainer<?> REDIS = new GenericContainer<>(
+            DockerImageName.parse("redis:7.4-alpine")
+    ).withExposedPorts(6379);
     private static LettuceConnectionFactory connectionFactory;
     private static StringRedisTemplate redisTemplate;
     private static RedisProcessedEventStore store;
 
     @BeforeAll
     static void startRedis() throws Exception {
-        int port = availablePort();
-        String redisServer = System.getenv().getOrDefault("REDIS_SERVER_PATH", "redis-server");
-        try {
-            redisProcess = new ProcessBuilder(
-                    redisServer,
-                    "--port", String.valueOf(port),
-                    "--save", "",
-                    "--appendonly", "no"
-            )
-                    .redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .start();
-        } catch (IOException e) {
-            // 실행 파일이 없는 환경에서 빨간 빌드를 만들지 않는다. REDIS_SERVER_PATH로 지정 가능.
-            Assumptions.abort("redis-server를 찾지 못해 건너뛴다: " + redisServer);
-        }
-
-        connectionFactory = new LettuceConnectionFactory("127.0.0.1", port);
+        REDIS.start();
+        connectionFactory = new LettuceConnectionFactory(REDIS.getHost(), REDIS.getMappedPort(6379));
         connectionFactory.afterPropertiesSet();
         redisTemplate = new StringRedisTemplate(connectionFactory);
         redisTemplate.afterPropertiesSet();
@@ -71,9 +59,7 @@ class RedisProcessedEventStoreIntegrationTest {
         if (connectionFactory != null) {
             connectionFactory.destroy();
         }
-        if (redisProcess != null) {
-            redisProcess.destroy();
-        }
+        REDIS.stop();
     }
 
     @Test

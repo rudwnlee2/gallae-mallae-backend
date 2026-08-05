@@ -1,5 +1,6 @@
 package com.gm.client.openai.adapter;
 
+import java.time.Duration;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -91,9 +92,12 @@ public class OpenAiChatAdapter implements AiChatPort, FoodPreferenceAiPort {
     @Override
     public ExtractedAllergen extractAllergens(String freeText, List<String> standardAllergenNames) {
         String userPrompt = buildUserPrompt("표준 알레르기 목록", standardAllergenNames, freeText);
+        long startedAt = System.nanoTime();
         String content = openAiJsonClient.requestJson(ALLERGEN_SYSTEM_PROMPT, userPrompt, EXTRACTION_MAX_TOKENS);
-        log.info("알레르기 추출 입력:{}, 추출값: {}", freeText, content);
-        return parse(content, AllergenExtractionJson.class).toDomain();
+        ExtractedAllergen result = parse(content, AllergenExtractionJson.class).toDomain();
+        log.info("OpenAI 알레르기 추출 완료: elapsedMs={}, success=true",
+                Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
+        return result;
     }
 
     @Override
@@ -105,9 +109,12 @@ public class OpenAiChatAdapter implements AiChatPort, FoodPreferenceAiPort {
         String systemPrompt = FOOD_SYSTEM_PROMPT_FORMAT.formatted(
                 polarity == FoodPreferencePolarity.LIKE ? LIKE_RULE : EXCLUDE_RULE);
         String userPrompt = buildUserPrompt("메뉴 목록", menuNames, freeText);
+        long startedAt = System.nanoTime();
         String content = openAiJsonClient.requestJson(systemPrompt, userPrompt, EXTRACTION_MAX_TOKENS);
-        log.info("선호 음식 추출 극성: {}, 입력: {}, 추출값: {}", polarity, freeText, content);
-        return parse(content, FoodPreferenceExtractionJson.class).toDomain();
+        ExtractedFoodPreference result = parse(content, FoodPreferenceExtractionJson.class).toDomain();
+        log.info("OpenAI 음식 선호 추출 완료: elapsedMs={}, success=true",
+                Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
+        return result;
     }
 
     /** 마스터 목록과 사용자 입력을 프롬프트로 조립한다. 입력은 구분자로 감싸 데이터임을 명시한다. */

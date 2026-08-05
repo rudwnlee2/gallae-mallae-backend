@@ -18,6 +18,8 @@ COPY storage/redis/build.gradle storage/redis/build.gradle
 RUN chmod +x gradlew && ./gradlew --no-daemon dependencies --quiet || true
 
 COPY . .
+# 공개 가능한 환경변수 템플릿을 실행 설정으로 사용하고 실제 값은 런타임에 주입한다.
+RUN cp api/src/main/resources/application-example.yml api/src/main/resources/application.yml
 # 테스트는 CI에서 돌린다. 이미지 빌드는 산출물 생성만 담당한다.
 RUN ./gradlew --no-daemon :api:bootJar -x test
 

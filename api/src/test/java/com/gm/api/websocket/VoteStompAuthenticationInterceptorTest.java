@@ -31,11 +31,13 @@ class VoteStompAuthenticationInterceptorTest {
     private final UserService userService = mock(UserService.class);
     private final AccessTokenBlacklistRepository accessTokenBlacklistRepository =
             mock(AccessTokenBlacklistRepository.class);
+    private final WebSocketSessionRegistry sessionRegistry = mock(WebSocketSessionRegistry.class);
     private final VoteStompAuthenticationInterceptor interceptor =
             new VoteStompAuthenticationInterceptor(
                     jwtProvider,
                     userService,
-                    accessTokenBlacklistRepository
+                    accessTokenBlacklistRepository,
+                    sessionRegistry
             );
 
     @Test

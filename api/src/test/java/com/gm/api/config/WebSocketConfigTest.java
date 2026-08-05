@@ -9,6 +9,7 @@ import org.springframework.web.socket.config.annotation.StompWebSocketEndpointRe
 
 import com.gm.api.websocket.VoteStompAuthenticationInterceptor;
 import com.gm.api.websocket.VoteStompSubscriptionInterceptor;
+import com.gm.api.websocket.WebSocketSessionRegistry;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -25,6 +26,7 @@ class WebSocketConfigTest {
                 mock(VoteStompAuthenticationInterceptor.class);
         VoteStompSubscriptionInterceptor subscriptionInterceptor =
                 mock(VoteStompSubscriptionInterceptor.class);
+        WebSocketSessionRegistry sessionRegistry = mock(WebSocketSessionRegistry.class);
         StompEndpointRegistry registry = mock(StompEndpointRegistry.class);
         StompWebSocketEndpointRegistration registration =
                 mock(StompWebSocketEndpointRegistration.class);
@@ -33,6 +35,7 @@ class WebSocketConfigTest {
         WebSocketConfig config = new WebSocketConfig(
                 authenticationInterceptor,
                 subscriptionInterceptor,
+                sessionRegistry,
                 List.of("http://localhost:5173")
         );
 
