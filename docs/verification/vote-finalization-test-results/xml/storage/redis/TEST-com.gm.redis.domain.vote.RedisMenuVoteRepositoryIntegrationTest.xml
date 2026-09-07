@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-09-07T05:01:54.909Z" hostname="kjlee" time="41.717">
+  <properties/>
+  <testcase name="마감과 마감 재시도는 스냅샷을 유지하며 복구 보관 TTL을 새로 설정한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="1.6"/>
+  <testcase name="OPEN 재초기화는 불변 메타데이터를 바꾸지 않고 CLOSED 세션을 다시 열지 않는다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.061"/>
+  <testcase name="세션에 소속되지 않은 후보의 투표를 원자 연산 안에서 거절한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.017"/>
+  <testcase name="동시에 들어온 서로 다른 사용자 투표를 유실하지 않는다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.031"/>
+  <testcase name="세션 메타데이터와 후보 소속을 단일 Hash에 저장하고 기본 TTL을 설정한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.036"/>
+  <testcase name="첫 선택과 선택 변경을 원자적으로 집계하고 동일 선택은 중복 집계하지 않는다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.018"/>
+  <testcase name="Redis 서버 시간이 마감 시각을 지나면 투표를 거절하고 세션을 닫는다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.126"/>
+  <testcase name="재접속 상태 조회는 집계와 모든 후보에 응답한 사용자 목록을 반환한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.101"/>
+  <testcase name="Redis 세션 스냅샷이 없으면 유실 상태를 반환한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.017"/>
+  <testcase name="마감은 후보 순서가 고정된 스냅샷을 원자적으로 만들고 재시도에도 그대로 반환한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.019"/>
+  <testcase name="DB 저장 완료 후 세션의 단일 Hash를 삭제한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.018"/>
+  <testcase name="응답자가 없는 수동 마감은 원자적으로 거절하고 투표를 계속 열어 둔다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.017"/>
+  <testcase name="마감 후 첫 제출이 세션을 닫으면 복구 TTL과 스냅샷을 유지한다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="5.135"/>
+  <testcase name="설정 TTL이 투표 시간보다 짧아도 만료 시각은 마감 시각보다 뒤다" classname="com.gm.redis.domain.vote.RedisMenuVoteRepositoryIntegrationTest" time="0.03"/>
+  <system-out><![CDATA[14:01:56.279 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+14:01:56.365 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+14:01:56.466 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+14:01:59.221 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+14:02:04.205 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+14:02:04.216 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+14:02:04.318 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.6.1
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 7840 MB
+  Labels: 
+    com.docker.desktop.address=unix:///var/run/docker-cli.sock
+14:02:04.651 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling docker image: testcontainers/ryuk:0.12.0. Please be patient; this may take some time but only needs to be done once.
+14:02:05.069 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop.exe) does not have credentials for https://index.docker.io/v1/
+14:02:07.262 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Starting to pull image
+14:02:07.459 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+14:02:08.099 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  2 pending,  1 downloaded,  0 extracted, (780 KB/? MB)
+14:02:09.988 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  1 pending,  2 downloaded,  0 extracted, (9 MB/? MB)
+14:02:10.219 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  0 extracted, (10 MB/11 MB)
+14:02:10.460 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (10 MB/11 MB)
+14:02:10.667 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  2 extracted, (10 MB/11 MB)
+14:02:10.763 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  3 extracted, (11 MB/11 MB)
+14:02:10.817 [docker-java-stream--1931961954] INFO tc.testcontainers/ryuk:0.12.0 -- Pull complete. 3 layers, pulled in 3s (downloaded 11 MB at 3 MB/s)
+14:02:10.817 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Image testcontainers/ryuk:0.12.0 pull took PT6.165425496S
+14:02:11.187 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+14:02:12.961 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 4c37aaf8ec4a488198e6a2e69a8c3653554b72d6d75d860cafc1e5b959e1b609
+14:02:14.304 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT3.11704721S
+14:02:14.315 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+14:02:14.315 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+14:02:14.321 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+14:02:14.322 [Test worker] INFO tc.redis:7.4-alpine -- Creating container for image: redis:7.4-alpine
+14:02:14.461 [Test worker] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine is starting: e37c50f248e9833c668f71f1c7e8e94bd036cd83372f6f176e31ae72f378fbef
+14:02:15.145 [Test worker] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine started in PT0.823474157S
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+gradle.projectsEvaluated {
+    def api = gradle.rootProject.project(':api')
+    api.dependencies.add('testImplementation', 'org.springframework.boot:spring-boot-starter-amqp')
+    api.sourceSets.test.java.srcDir(gradle.rootProject.file('benchmarks/rerecommend/src'))
+    api.tasks.register('rerecommendBenchmark', Test) {
+        description = 'Explicit opt-in real HTTP/DB/MQ rerecommendation latency comparison'
+        testClassesDirs = api.sourceSets.test.output.classesDirs
+        classpath = api.sourceSets.test.runtimeClasspath
+        useJUnitPlatform()
+        filter { includeTestsMatching 'com.gm.benchmark.RerecommendLatencyBenchmark' }
+        outputs.upToDateWhen { false }
+        maxHeapSize = '1g'
+        systemProperty 'bench.smoke', gradle.rootProject.findProperty('benchSmoke') ?: 'false'
+        systemProperty 'bench.output', gradle.rootProject.file(
+            gradle.rootProject.findProperty('benchOutput') ?: 'benchmarks/rerecommend/results/latest').absolutePath
+        testLogging { events 'passed', 'failed'; showStandardStreams = true }
+    }
+}

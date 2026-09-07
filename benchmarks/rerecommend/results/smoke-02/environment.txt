@@ -1,0 +1,10 @@
+started=2026-09-07T05:24:44.722830600Z
+java=21.0.9
+os=Windows 11 10.0
+availableProcessors=8
+maxHeapBytes=1073741824
+rps=2.0
+aiDelayMs=3000
+consumers=8
+prefetch=1
+smoke=true

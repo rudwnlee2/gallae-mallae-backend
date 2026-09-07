@@ -6,7 +6,7 @@
 
 ### 1. 외부 자격 증명 교체
 
-과거 로컬 `application.yml`에는 실제 credential 성격의 값이 존재했습니다. 해당 파일은 새 포트폴리오 저장소에서 제외했고 공개 템플릿은 환경변수 placeholder만 사용합니다.
+과거 로컬 `application.yml`에는 실제 credential 성격의 값이 존재했습니다. 해당 파일은 공개 저장소에서 제외했고 공개 템플릿은 환경변수 placeholder만 사용합니다.
 
 공개 전 조치:
 - 과거에 사용한 Naver OAuth, Kakao, OpenAI, JWT secret 전부 rotate
@@ -22,6 +22,8 @@ CI는 Java 21에서 다음 명령을 실행합니다.
 ```
 
 로컬 WSL에서는 Docker daemon 문제로 Testcontainers 기반 API 통합 테스트 전체를 검증하지 못한 이력이 있습니다. 새 GitHub 저장소에 올린 뒤 Actions 결과가 green인지 확인해야 합니다.
+
+2026-09-07에는 투표 관련 32개 테스트와 실제 인프라를 사용한 재추천 비교 600건을 추가 검증했습니다. [추가 결과](VERIFICATION.md)를 참고하세요. 전체 테스트 스위트와 GitHub Actions의 성공 여부는 별도로 확인해야 합니다.
 
 ## P1 — 정합성·신뢰성
 
@@ -95,7 +97,7 @@ retry 소진 후 세션이 `RESTAURANT_SEARCHING`에 머물지 않도록 DLQ con
 
 Refresh Token이 cookie로 전달되므로 refresh/logout endpoint의 CSRF 정책을 명시적으로 검토해야 합니다.
 
-## 포트폴리오에서 사용하지 않을 표현
+## 결과 설명에서 사용하지 않을 표현
 
 현재 구현 상태에서는 다음 표현을 사용하지 않습니다.
 

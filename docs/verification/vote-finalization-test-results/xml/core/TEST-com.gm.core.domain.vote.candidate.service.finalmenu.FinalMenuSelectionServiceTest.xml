@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-07T05:01:20.149Z" hostname="kjlee" time="12.154">
+  <properties/>
+  <testcase name="이미 최종 메뉴가 확정된 세션의 자동 만료 재처리는 DB를 다시 선택하지 않는다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="10.835"/>
+  <testcase name="두 후보 최종 투표는 전원 응답 전까지 Redis 결과만 반환한다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.895"/>
+  <testcase name="후보 하나에서 방장이 재추천하면 MENU_RECOMMENDING으로 전환한다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.04"/>
+  <testcase name="후보가 모두 제외된 경우 방장이 재추천하면 MENU_RECOMMENDING으로 전환한다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.007"/>
+  <testcase name="이전 코드에서 추천 상태에 갇힌 후보 0개 세션은 추천 이벤트를 다시 발행한다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.006"/>
+  <testcase name="세 후보 이상이면 활성 방장이 최종 메뉴를 직접 선택한다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.056"/>
+  <testcase name="후보가 둘 이상이면 재추천할 수 없다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.084"/>
+  <testcase name="두 후보 최종 투표의 단독 1위는 DB 최종 메뉴와 다음 상태를 원자 반영한다" classname="com.gm.core.domain.vote.candidate.service.finalmenu.FinalMenuSelectionServiceTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/gyeongju/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.18.10/9426d28828bdcdf42666bb7a68c468279ea78f59/byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

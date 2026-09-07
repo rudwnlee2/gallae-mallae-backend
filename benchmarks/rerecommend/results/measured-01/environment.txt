@@ -1,0 +1,24 @@
+started=2026-09-07T05:26:58.336662700Z
+java=21.0.9
+os=Windows 11 10.0
+availableProcessors=8
+maxHeapBytes=1073741824
+rps=2.0
+aiDelayMs=3000
+consumers=8
+prefetch=1
+smoke=false
+
+Gradle=9.5.1
+CPU=11th Gen Intel Core i7-1165G7 @ 2.80GHz; 4 cores / 8 logical processors
+Host RAM bytes=16969424896
+Docker Engine=29.6.1
+Docker logical CPUs=8
+Docker memory bytes=8220942336
+mysql:8.4 digest=sha256:8dbcf531a03aade657e181b9cf2f1d1803ce621a1d55610cb44cb531ab7d7db6
+redis:7.4-alpine digest=sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+rabbitmq:4-management digest=sha256:ffd1b50c522ad20172ffd6716a2f41db375c7269560c8f3fb9a694e210ef0852
+HEAD=f8bfbf264978364af786a8de8dceb1376588f77d with existing uncommitted changes
+Command=.\gradlew.bat -I benchmarks/rerecommend/benchmark.init.gradle :api:rerecommendBenchmark -PbenchOutput=benchmarks/rerecommend/results/measured-01 --console=plain
+Gradle outcome=BUILD SUCCESSFUL in 8m 55s; rerecommendBenchmark executed (not UP-TO-DATE)
+Containers running after execution=0

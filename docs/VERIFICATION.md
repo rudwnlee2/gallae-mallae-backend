@@ -1,89 +1,51 @@
 # 검증 결과
 
-검증 환경: WSL, Java 21, Docker 미연결
+2026-09-07 추가 검증으로 투표·마감·재추천 관련 **32개 테스트가 통과**했고, 재추천 동기·비동기 비교 **600건이 모두 정상 처리**됐다. 실행 근거와 재현 방법을 아래에 정리했다.
 
-## 성공
+## 투표·마감·재추천 기능 검증
 
-### Docker 비의존 모듈 테스트
+| 대상 | 실행 | 실패/오류/스킵 |
+| --- | ---: | ---: |
+| RedisMenuVoteRepositoryTest | 1 | 0/0/0 |
+| RedisMenuVoteRepositoryIntegrationTest | 14 | 0/0/0 |
+| MenuVoteFinalizationServiceTest | 7 | 0/0/0 |
+| ExpiredMenuVoteFinalizationServiceTest | 2 | 0/0/0 |
+| FinalMenuSelectionServiceTest | 8 | 0/0/0 |
+| 합계 | 32 | 0/0/0 |
 
-아래 통합 명령에서 Docker가 필요한 `storage:redis:test` 전까지 실제로 성공했습니다.
+단위 테스트 18개와 실제 Redis 통합 테스트 14개다. 선택 변경·동일 요청 중복 집계 방지·마감 이후 제출 거절·마감 스냅샷 유지와 재사용을 확인했다. 저장 실패는 Mock DB 기반 단위 검증이다. 서로 다른 사용자 40명의 제출은 스레드 풀 8개에서 최종 GO 20/MAYBE 20/총 40 집계를 확인했으며, 정확한 동시 시작이나 같은 사용자의 선택 변경 경합까지 검증한 것은 아니다.
 
-- `:core:test`
-- `:client:test`
-- `:mq:test`
-- `:storage:db:test`
+[실행 명령·환경·세부 범위 및 XML](verification/vote-finalization-test-results/results.md)
 
-실행 명령:
+## 재추천 동기·비동기 응답시간
 
-```bash
-./gradlew :core:test :client:test :mq:test :storage:db:test :storage:redis:test :api:bootJar --no-daemon --console=plain
-```
+실제 HTTP·MySQL·Redis·RabbitMQ와 추천 서비스를 사용하고, 외부 AI만 3초 지연 로컬 HTTP 서버로 대체했다. 2 req/s, 방식별 100건 × 3회, 워밍업 60건 별도. 아래 p95는 방식별 전체 300개 원시 표본 기준이다.
 
-### Redis 모듈 컴파일
+| 항목 | 동기 비교 구현 | 현재 비동기 경로 |
+| --- | ---: | ---: |
+| HTTP 응답 p95 | 3,167.94ms | 64.04ms |
+| 추천 결과 완료 p95 | 3,164.61ms | 3,169.03ms |
+| 정상 응답·결과 정합성 통과 | 300/300 | 300/300 |
 
-```bash
-./gradlew :storage:redis:compileTestJava --no-daemon --console=plain
-```
+**HTTP 응답 대기시간 p95 약 98% 감소**를 확인했다. 추천 자체의 완료시간은 약 3.17초였다. 모든 요청의 MySQL 상태·후보 10개·메뉴 내용과 Redis OPEN 상태·후보 ID 정합성을 확인했다. 추천 Consumer 8개, prefetch 1 조건이며, 실험 종료 후 실행 중인 컨테이너는 0개였다.
 
-결과: `BUILD SUCCESSFUL`
+동기는 테스트용 비교 구현이므로 과거 운영 버전과의 전후 비교가 아니다. 실제 AI 성능·최대 처리량·브라우저 UX 개선 수치로 일반화하지 않는다. 현재 publisher는 브로커 confirm을 기다리지 않으므로 빠른 HTTP 응답을 영속 접수 보장으로 표현하지 않는다.
 
-### API 패키징
+- [정리 보고서와 결과 요약](../benchmarks/rerecommend/REPORT.md)
+- [반복별 수치·실행 환경](../benchmarks/rerecommend/results/measured-01/results.md)
+- [원시 CSV](../benchmarks/rerecommend/results/measured-01/samples.csv) · [배치별 큐 기록](../benchmarks/rerecommend/results/measured-01/rounds.csv)
+- [벤치마크 코드·재현 방법](../benchmarks/rerecommend/README.md)
 
-```bash
-./gradlew :api:bootJar --no-daemon --console=plain
-```
+## 아직 검증하지 않은 범위
 
-결과: `BUILD SUCCESSFUL`
+- 실제 MySQL 저장 실패 주입부터 다음 스케줄 재처리·저장·정리까지의 종단 자동 복구
+- 같은 사용자의 동시 선택 변경, 다수 사용자의 변경 경합, 제출·마감 경합 반복 실험
+- 브로커 장애·누락·중복 요청의 종단 신뢰성, 실제 AI 호출 및 고부하 포화 구간
+- 사용자 화면의 진행 상태·완료/실패 안내와 체감 UX
+- 전체 `clean test :api:bootJar`, 모든 Redis 통합 테스트, Docker Compose 전체 기동 및 GitHub Actions의 최신 실행 결과
 
-- `core`, `client`, `mq`, `storage:db`, `storage:redis`, `api` production code 컴파일 성공
-- 실행 가능한 API bootJar 생성 성공
+이번 32개 테스트와 벤치마크 통과를 전체 테스트 스위트 통과로 해석하지 않는다. 첫 검증에서 제외한 WebSocket도 이번 범위에 포함하지 않았다.
 
-### 문서·미디어
+## 이전 기록
 
-- README를 포함한 Markdown 문서 8개의 상대 링크 확인
-- Markdown fence 균형 확인
-- Mermaid block 4개 확인
-- 포트폴리오 수정 파일 `git diff --check` 통과
-- 시연 영상 전체 decode 확인
-- 시연 영상 길이: 약 321.66초
-- 압축 영상 크기: 62,436,996 bytes로 GitHub 100MB 제한 이내
-- 현재 작업 트리에서 API key/private key 형태의 secret pattern 미검출
-- `application.yml`, `.env`가 보존된 Git 이력 없음
-
-## Docker 환경 문제로 미실행
-
-### Testcontainers 통합 테스트
-
-실패한 테스트:
-
-- `RedisMenuVoteRepositoryIntegrationTest`
-- `RedisFinalMenuVoteRepositoryIntegrationTest`
-- `RedisFinalMenuVoteExpirationIntegrationTest`
-- `RedisProcessedEventStoreIntegrationTest`
-
-공통 원인:
-
-```text
-Previous attempts to find a Docker environment failed.
-```
-
-테스트 assertion 실패가 아니라 Testcontainers의 Redis container 초기화 이전에 중단됐습니다.
-
-### Docker Compose 검증
-
-현재 WSL에서 `docker` 명령을 찾을 수 없어 다음 검증은 실행하지 못했습니다.
-
-- `docker compose config`
-- `docker compose up --build`
-- 빈 MySQL volume에서 초기 SQL 적용
-- API healthcheck
-
-## 공개 저장소에서의 최종 확인
-
-새 GitHub 저장소에 push한 뒤 GitHub Actions에서 다음 명령이 green인지 확인해야 합니다.
-
-```bash
-./gradlew clean test :api:bootJar --no-daemon --console=plain
-```
-
-Docker Desktop WSL integration을 활성화한 뒤에는 로컬에서도 같은 명령과 `docker compose up --build`를 다시 실행합니다.
+기존 모듈 테스트·API 패키징·미디어 확인과 당시 Docker 환경 차단 이력은 [이전 검증 기록](verification/previous-results.md)에 보존했다. 그중 RedisMenuVoteRepositoryIntegrationTest와 재추천 정상 경로는 위의 후속 검증 결과가 추가된 상태다.

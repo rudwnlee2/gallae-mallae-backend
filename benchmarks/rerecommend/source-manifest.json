@@ -1,0 +1,20 @@
+{
+  "head": "f8bfbf264978364af786a8de8dceb1376588f77d",
+  "working_tree": "existing uncommitted changes included; not a clean-commit benchmark",
+  "sha256": {
+    "benchmarks/rerecommend/src/com/gm/benchmark/RerecommendLatencyBenchmark.java": "3e39e90a2bc8aa2bf53aae9681602b0a0fd504259889164680d9a71cb1e89c6a",
+    "benchmarks/rerecommend/benchmark.init.gradle": "6e809fd3215025c1aba9bc937d2f9850bdf5df13fe19073bcbbb67ebc9a8f36f",
+    "benchmarks/rerecommend/summarize.py": "d906ccc42a4df51a5bdbbdd84e4c906112df7e86bc70141a5fcee6c4a01ee044",
+    "api/src/test/java/com/gm/api/support/ApiIntegrationTestContainers.java": "be746ad6cf4023bcdb47413cf0c7d12fc26c71113f74b7f6b21d5004e2148f89",
+    "api/src/test/resources/application.yml": "557bbb39f17291ed04b8604940ae8dc39e90e9e2da203ef3c73a994943a91206",
+    "core/src/main/java/com/gm/core/domain/vote/candidate/service/finalmenu/FinalMenuSelectionService.java": "d1bc905c930ad6d15fd4530f5b20be599430e0ce8cda695a309aa90c23649a1e",
+    "core/src/main/java/com/gm/core/domain/vote/candidate/service/menu/MenuCandidateService.java": "8c9e3e75bcf658109c8cc7c17c1c9d193b2c51b9102a97b498033ca1b9c48562",
+    "core/src/main/java/com/gm/core/transaction/AfterCommitExecutor.java": "422df6dbd5dbf995a7e57f0fe97ca2890cee7556e67056b4b909279600e04b2b",
+    "core/src/main/java/com/gm/core/domain/recommendation/service/MenuRecommendationService.java": "bbbd2a1e31d4f37f47b932afe96b5325d0d27a68fc8eb5954bad6428ee92350e",
+    "core/src/main/java/com/gm/core/domain/recommendation/service/RecommendationService.java": "dcf8fa81128a37d4df9bde3697a96a1f264af14c8058e7755336738d5ff011fa",
+    "core/src/main/java/com/gm/core/domain/recommendation/service/RecommendationCurationService.java": "1031b90c6d079f220807d4f29b557d7f755422b86ac0699abd302caa71aaf3fd",
+    "mq/src/main/java/com/gm/mq/publish/RabbitEventPublisher.java": "f4266c8d6671233d8de5be107d7922c1ab97b0dcd9833c6e846193992138c101",
+    "mq/src/main/java/com/gm/mq/recommendation/RecommendationEventListener.java": "ae05dd8e5290d383a703125621e4ef5000c760f51103e864ffe4d02197a85dd8",
+    "mq/src/main/java/com/gm/mq/support/InboxEventConsumer.java": "a257628e69c7595fd8201bf853c1ad938eed448b38f28bad0f81c144cabf3e20"
+  }
+}

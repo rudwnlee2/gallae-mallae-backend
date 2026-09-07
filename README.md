@@ -177,7 +177,18 @@ docker compose up --build
 
 API 통합 테스트는 Testcontainers의 MySQL·Redis·RabbitMQ를 사용하므로 Docker가 필요합니다. GitHub Actions에서도 Java 21 환경으로 동일 명령을 실행하도록 구성했습니다.
 
-현재 환경에서 실제 실행한 결과와 Docker 제한은 [VERIFICATION.md](docs/VERIFICATION.md)에 기록했습니다.
+2026-09-07 테스트 결과와 재현 코드를 추가했습니다.
+
+| 추가 검증 | 결과 |
+|---|---|
+| 투표·마감·재추천 단위/Redis 통합 테스트 | 32개 통과, 실패·오류·스킵 0 |
+| 재추천 비교 실험 | 본 측정 600건 모두 정상 처리 |
+| HTTP 응답 p95 | 동기 비교 구현 3,168ms → 비동기 64ms, 약 98% 감소 |
+| 추천 결과 완료 p95 | 동기 3,165ms / 비동기 3,169ms |
+
+AI 지연 3초·2 req/s·추천 Consumer 8개 조건의 통제 실험입니다. 추천 계산 속도 개선이나 과거 운영 버전의 전후 비교를 의미하지 않습니다.
+
+[전체 검증 결과](docs/VERIFICATION.md) · [재추천 비교 보고서](benchmarks/rerecommend/REPORT.md) · [원시 CSV](benchmarks/rerecommend/results/measured-01/samples.csv)
 
 ## 현재 한계와 개선 방향
 

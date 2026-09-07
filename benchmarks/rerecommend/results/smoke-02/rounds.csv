@@ -1,0 +1,5 @@
+mode,round,warmup,requests,http_ok,completed,queue_ready,consumer_count
+sync,1,true,1,1,1,0,8
+sync,1,false,2,2,2,0,8
+async,1,true,1,1,1,0,8
+async,1,false,2,2,2,0,8

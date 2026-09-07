@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-07T05:01:32.658Z" hostname="kjlee" time="0.281">
+  <properties/>
+  <testcase name="수동 마감은 활성 방장과 한 명 이상의 응답을 요구한다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.138"/>
+  <testcase name="활성 방장이 아니면 수동 마감을 거부한다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.025"/>
+  <testcase name="DB 저장 실패 시 닫힌 Redis 스냅샷을 삭제하지 않는다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.005"/>
+  <testcase name="이미 저장된 세션은 결과를 중복 저장하지 않고 Redis 정리만 다시 시도한다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.067"/>
+  <testcase name="모든 후보가 제외되어도 방장이 재추천을 선택할 수 있도록 MENU_SELECTION으로 전환한다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.007"/>
+  <testcase name="Redis 마감 스냅샷이 없으면 세션을 FAILED로 전환한다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.008"/>
+  <testcase name="Redis 고정 스냅샷을 판정해 DB에 저장하고 MENU_SELECTION으로 전환한다" classname="com.gm.core.domain.vote.candidate.service.menuvote.MenuVoteFinalizationServiceTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

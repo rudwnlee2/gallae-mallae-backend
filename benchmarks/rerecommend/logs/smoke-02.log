@@ -1,0 +1,108 @@
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :client:compileJava UP-TO-DATE
+> Task :client:processResources UP-TO-DATE
+> Task :client:classes UP-TO-DATE
+> Task :client:jar UP-TO-DATE
+> Task :mq:compileJava UP-TO-DATE
+> Task :mq:processResources NO-SOURCE
+> Task :mq:classes UP-TO-DATE
+> Task :mq:jar UP-TO-DATE
+> Task :storage:db:compileJava UP-TO-DATE
+> Task :storage:db:processResources UP-TO-DATE
+> Task :storage:db:classes UP-TO-DATE
+> Task :storage:db:jar UP-TO-DATE
+> Task :storage:redis:compileJava UP-TO-DATE
+> Task :storage:redis:processResources UP-TO-DATE
+> Task :storage:redis:classes UP-TO-DATE
+> Task :storage:redis:jar UP-TO-DATE
+> Task :api:compileJava UP-TO-DATE
+> Task :api:processResources UP-TO-DATE
+> Task :api:classes UP-TO-DATE
+> Task :api:compileTestJava
+> Task :api:processTestResources UP-TO-DATE
+> Task :api:testClasses
+
+> Task :api:rerecommendBenchmark
+
+RerecommendLatencyBenchmark STANDARD_OUT
+    14:23:37.262 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+    14:23:37.278 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+    14:23:37.293 [testcontainers-lifecycle-0] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+    14:23:37.661 [testcontainers-lifecycle-0] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+    14:23:38.735 [testcontainers-lifecycle-0] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+    14:23:38.737 [testcontainers-lifecycle-0] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+    14:23:38.780 [testcontainers-lifecycle-0] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+      Server Version: 29.6.1
+      API Version: 1.55
+      Operating System: Docker Desktop
+      Total Memory: 7840 MB
+      Labels: 
+        com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+    14:23:38.846 [testcontainers-lifecycle-0] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+    14:23:39.014 [testcontainers-lifecycle-0] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+    14:23:39.372 [testcontainers-lifecycle-0] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 75b0c19c61f5b6805db21c854b69932498553eb318dd42b4dbffa7b00caae0dc
+    14:23:39.953 [testcontainers-lifecycle-0] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT1.1068541S
+    14:23:39.964 [testcontainers-lifecycle-0] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+    14:23:39.964 [testcontainers-lifecycle-0] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+    14:23:39.965 [testcontainers-lifecycle-0] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+    14:23:39.966 [testcontainers-lifecycle-1] INFO tc.redis:7.4-alpine -- Creating container for image: redis:7.4-alpine
+    14:23:39.966 [testcontainers-lifecycle-2] INFO tc.rabbitmq:4-management -- Creating container for image: rabbitmq:4-management
+    14:23:39.973 [testcontainers-lifecycle-0] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+    14:23:40.125 [testcontainers-lifecycle-1] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine is starting: 760ac572a247ca93738c3e9559cddd9482975968ad53ca6c6871e35917805afe
+    14:23:40.155 [testcontainers-lifecycle-2] INFO tc.rabbitmq:4-management -- Container rabbitmq:4-management is starting: af3f413db7367d92d630651e5fe5771bb67f1a189dffb357ade754d8f0e00280
+    14:23:40.350 [testcontainers-lifecycle-0] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 4d5ce0b25a81e76cf6acfb0741a97e4ee042a4589599982af69254865b1fd6c1
+    14:23:40.869 [testcontainers-lifecycle-1] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine started in PT0.9034348S
+    14:23:40.894 [testcontainers-lifecycle-0] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:58391/gm_test using query 'SELECT 1'
+    14:23:49.393 [testcontainers-lifecycle-2] INFO tc.rabbitmq:4-management -- Container rabbitmq:4-management started in PT9.4274833S
+    14:24:07.186 [testcontainers-lifecycle-0] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT27.2128281S
+    14:24:07.187 [testcontainers-lifecycle-0] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:58391/gm_test)
+
+      .   ____          _            __ _ _
+     /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+    ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+     \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+      '  |____| .__|_| |_|_| |_\__, | / / / /
+     =========|_|==============|___/=/_/_/_/
+
+     :: Spring Boot ::                (v4.1.0)
+
+
+RerecommendLatencyBenchmark STANDARD_ERROR
+    Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+    WARNING: A Java agent has been loaded dynamically (E:\gradle_home\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.10\9426d28828bdcdf42666bb7a68c468279ea78f59\byte-buddy-agent-1.18.10.jar)
+    WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+    WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+    WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+gradlew.bat : Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because boot
+strap classpath has been appended
+At line:1 char:48
++ ... lae\gm-be'; & .\gradlew.bat -I benchmarks/rerecommend/benchmark.init. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Java HotSpot(TM...s been appended:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+> Task :api:rerecommendBenchmark
+
+RerecommendLatencyBenchmark STANDARD_OUT
+    2026-09-07T14:24:40.022+09:00  WARN 3084 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+
+RerecommendLatencyBenchmark > compareResponseAndCommittedResultLatency() STANDARD_OUT
+    BENCH START mode=sync round=1 warmup=true requests=1 time=2026-09-07T05:24:46.267389800Z
+    BENCH END mode=sync round=1 warmup=true HTTP=1/1 results=1/1 ready=0
+    BENCH START mode=sync round=1 warmup=false requests=2 time=2026-09-07T05:24:51.776719100Z
+    BENCH END mode=sync round=1 warmup=false HTTP=2/2 results=2/2 ready=0
+    BENCH START mode=async round=1 warmup=true requests=1 time=2026-09-07T05:24:55.754050Z
+    BENCH END mode=async round=1 warmup=true HTTP=1/1 results=1/1 ready=0
+    BENCH START mode=async round=1 warmup=false requests=2 time=2026-09-07T05:24:59.215019Z
+    BENCH END mode=async round=1 warmup=false HTTP=2/2 results=2/2 ready=0
+
+RerecommendLatencyBenchmark > compareResponseAndCommittedResultLatency() PASSED
+
+BUILD SUCCESSFUL in 1m 49s
+19 actionable tasks: 2 executed, 17 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
