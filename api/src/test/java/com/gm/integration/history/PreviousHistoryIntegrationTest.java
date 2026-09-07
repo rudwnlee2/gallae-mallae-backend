@@ -1,6 +1,7 @@
 package com.gm.integration.history;
 
 import java.sql.Timestamp;
+import java.nio.ByteBuffer;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -41,10 +42,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(classes = ApiApplication.class, properties = {
-        "spring.datasource.url=jdbc:h2:mem:previous-history;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 @AutoConfigureMockMvc
@@ -413,7 +410,7 @@ class PreviousHistoryIntegrationTest extends com.gm.api.support.ApiIntegrationTe
         LocalDateTime now = LocalDateTime.now();
         jdbcTemplate.update(
                 "insert into food_category (id, name, created_at, updated_at) values (?, ?, ?, ?)",
-                categoryId,
+                uuidBytes(categoryId),
                 "테스트 카테고리 " + categoryId,
                 Timestamp.valueOf(now),
                 Timestamp.valueOf(now)
@@ -421,8 +418,8 @@ class PreviousHistoryIntegrationTest extends com.gm.api.support.ApiIntegrationTe
         jdbcTemplate.update(
                 "insert into menu (id, category_id, name, image_url, created_at, updated_at) "
                         + "values (?, ?, ?, ?, ?, ?)",
-                menuId,
-                categoryId,
+                uuidBytes(menuId),
+                uuidBytes(categoryId),
                 menuName,
                 "https://example.com/" + menuId + ".jpg",
                 Timestamp.valueOf(now),
@@ -446,7 +443,7 @@ class PreviousHistoryIntegrationTest extends com.gm.api.support.ApiIntegrationTe
         jdbcTemplate.update(
                 "update recommended_restaurant set created_at = ? where id = ?",
                 Timestamp.valueOf(createdAt),
-                restaurantId
+                uuidBytes(restaurantId)
         );
     }
 
@@ -454,7 +451,7 @@ class PreviousHistoryIntegrationTest extends com.gm.api.support.ApiIntegrationTe
         jdbcTemplate.update(
                 "update vote_session set closed_at = ? where id = ?",
                 Timestamp.valueOf(closedAt),
-                voteSessionId
+                uuidBytes(voteSessionId)
         );
     }
 
@@ -466,9 +463,17 @@ class PreviousHistoryIntegrationTest extends com.gm.api.support.ApiIntegrationTe
         jdbcTemplate.update(
                 "update group_member set status = ? where dining_group_id = ? and user_id = ?",
                 status.name(),
-                groupId,
-                userId
+                uuidBytes(groupId),
+                uuidBytes(userId)
         );
+    }
+
+    /** MySQL의 BINARY(16) UUID 컬럼에 JDBC 파라미터를 바인딩한다. */
+    private static byte[] uuidBytes(UUID id) {
+        return ByteBuffer.allocate(16)
+                .putLong(id.getMostSignificantBits())
+                .putLong(id.getLeastSignificantBits())
+                .array();
     }
 
     private static RequestPostProcessor authAs(UUID userId) {

@@ -28,6 +28,7 @@ import com.gm.core.domain.group.service.GroupService;
 import com.gm.core.domain.invite.service.InviteService;
 import com.gm.core.domain.user.model.Provider;
 import com.gm.core.domain.user.model.User;
+import com.gm.core.domain.user.repository.UserRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -44,12 +45,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@code X-User-Id} 헤더 대신 {@code spring-security-test}의 {@code authentication(...)}
  * RequestPostProcessor로 {@link CustomUserPrincipal}을 직접 SecurityContext에 주입한다.
  * {@code JwtAuthenticationFilter}는 {@code Authorization} 헤더가 없으면 기존 인증 정보를
- * 건드리지 않고 통과시키므로 이 방식이 정상 동작한다. Invite 로직 자체가 {@code UserService}를
- * 호출하지 않으므로, 주입하는 사용자가 실제 DB에 저장돼 있을 필요는 없다.</p>
+ * 건드리지 않고 통과시키므로 이 방식이 정상 동작한다. 방장 표시 이름 조회도 검증하도록
+ * 테스트 사용자를 DB에 저장한다.</p>
  *
- * <p>이 테스트는 {@code localhost:16379}에 실제 Redis가 떠 있어야 한다
- * ({@code docker-compose up -d}) — 초대 코드 저장과 rate limiting 카운터 모두 Redis를
- * 사용하며, MySQL과 달리 테스트용 임베디드 대체재가 없다.</p>
+ * <p>MySQL, Redis, RabbitMQ는 공통 Testcontainers 설정으로 실행한다.</p>
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -64,12 +63,15 @@ class InviteIntegrationTest extends com.gm.api.support.ApiIntegrationTestContain
     @Autowired
     private InviteService inviteService;
 
-    /**
-     * 테스트용 회원 식별자를 발급한다. Invite 로직은 UserService를 호출하지 않으므로
-     * 실제 DB에 저장된 회원일 필요가 없다(위 클래스 Javadoc 참고).
-     */
+    @Autowired
+    private UserRepository userRepository;
+
+    /** 방장 표시 이름을 조회할 수 있도록 테스트 회원을 저장한다. */
     private UUID saveTestUser() {
-        return UUID.randomUUID();
+        String providerId = UUID.randomUUID().toString();
+        return userRepository.saveResult(User.create(
+                "테스터", Provider.NAVER, providerId, "010-0000-0000", providerId + "@example.com"
+        )).userId();
     }
 
     /** 요청 회원을 SecurityContext에 직접 주입하는 RequestPostProcessor를 만든다. */
@@ -169,9 +171,9 @@ class InviteIntegrationTest extends com.gm.api.support.ApiIntegrationTestContain
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.inviteCode").value(inviteCode))
                 .andExpect(jsonPath("$.data.groupId").value(group.id().toString()))
-                .andExpect(jsonPath("$.data.ownerName").value("방장"))
+                .andExpect(jsonPath("$.data.ownerName").value("테스터"))
                 .andExpect(jsonPath("$.data.locationAddress").value("서울특별시 강남구 테헤란로 123"))
-                .andExpect(jsonPath("$.data.recommendationTime").value("11:00"))
+                .andExpect(jsonPath("$.data.recommendationTime").value("11:00:00"))
                 .andExpect(jsonPath("$.data.memberCount").value(1))
                 .andExpect(jsonPath("$.data.maxMemberCount").value(6))
                 .andExpect(jsonPath("$.data.joinable").value(true));

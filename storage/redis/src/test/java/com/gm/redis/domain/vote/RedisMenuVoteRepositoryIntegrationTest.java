@@ -20,6 +20,7 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.RedisCallback;
 
 import com.gm.core.domain.vote.candidate.model.menuvote.MenuVoteChoice;
 import com.gm.core.domain.vote.candidate.model.menuvote.MenuVoteCloseResult;
@@ -68,13 +69,18 @@ class RedisMenuVoteRepositoryIntegrationTest {
         REDIS.stop();
     }
 
+    private static long redisTimeMillis() {
+        return redisTemplate.execute((RedisCallback<Long>) connection ->
+                connection.serverCommands().time(TimeUnit.MILLISECONDS));
+    }
+
     @Test
     @DisplayName("세션 메타데이터와 후보 소속을 단일 Hash에 저장하고 기본 TTL을 설정한다")
     void initialize_storesImmutableMetadataInSingleHash() {
         UUID sessionId = UUID.randomUUID();
         UUID firstCandidateId = UUID.randomUUID();
         UUID secondCandidateId = UUID.randomUUID();
-        long before = System.currentTimeMillis();
+        long before = redisTimeMillis();
 
         repository.initialize(session(sessionId, List.of(firstCandidateId, secondCandidateId)));
 
@@ -90,7 +96,7 @@ class RedisMenuVoteRepositoryIntegrationTest {
                 .containsEntry("candidate:" + secondCandidateId, "1");
         assertThat(deadline).isBetween(
                 before + VOTING_DURATION.toMillis(),
-                System.currentTimeMillis() + VOTING_DURATION.toMillis()
+                redisTimeMillis() + VOTING_DURATION.toMillis()
         );
         assertThat(redisTemplate.getExpire(key)).isBetween(
                 DEFAULT_TTL.toSeconds() - 2,
@@ -171,7 +177,7 @@ class RedisMenuVoteRepositoryIntegrationTest {
 
         assertThat(state.status()).isEqualTo(
                 com.gm.core.domain.vote.candidate.model.menuvote.MenuVoteState.Status.OPEN);
-        assertThat(state.deadline()).isAfter(java.time.Instant.now());
+        assertThat(state.deadline()).isAfter(java.time.Instant.ofEpochMilli(redisTimeMillis()));
         assertThat(state.counts()).containsExactly(
                 new MenuVoteCount(firstCandidateId, 1, 0, 1, 2),
                 new MenuVoteCount(secondCandidateId, 0, 1, 0, 1));

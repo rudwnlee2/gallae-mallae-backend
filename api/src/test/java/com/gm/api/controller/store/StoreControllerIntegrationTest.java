@@ -66,10 +66,6 @@ import com.gm.db.domain.vote.session.entity.VoteSessionEntity;
 import com.gm.db.domain.vote.session.repository.VoteSessionJpaRepository;
 
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:store-controller;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 @AutoConfigureMockMvc

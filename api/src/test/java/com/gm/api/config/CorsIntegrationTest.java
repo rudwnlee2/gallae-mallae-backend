@@ -16,10 +16,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(
         classes = ApiApplication.class,
         properties = {
-                "spring.datasource.url=jdbc:h2:mem:cors;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1",
-                "spring.datasource.driver-class-name=org.h2.Driver",
-                "spring.datasource.username=sa",
-                "spring.datasource.password=",
                 "spring.jpa.hibernate.ddl-auto=create-drop",
                 "gm.web.allowed-origins=http://localhost:5173"
         }
