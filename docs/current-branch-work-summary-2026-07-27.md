@@ -20,7 +20,7 @@
 5. 메뉴 확정 이후 식당 검색 결과를 조회하고 방장이 최종 식당을 선택해 세션을 완료할 수 있게 한다.
 6. 완료된 세션의 식당뿐 아니라 메뉴 후보별 최종 투표 집계까지 지난 기록에서 조회할 수 있게 한다.
 7. 방장이 입력한 당일 선호·비선호 키워드가 실제 추천 결과에 강하게 반영되도록 추천 파이프라인을 보완한다.
-8. 후보가 0개가 된 경우에도 같은 세션에서 재추천할 수 있도록 상태 전이와 후보 교체 방식을 수정한다.
+8. 후보가 0개가 된 경우에도 같은 세션에서 추천할 수 있도록 상태 전이와 후보 교체 방식을 수정한다.
 9. 브라우저 프런트엔드가 쿠키와 Authorization 헤더를 사용해 API를 호출할 수 있도록 CORS 설정을 추가한다.
 
 결과적으로 백엔드 흐름은 다음 단계까지 연결된다.
@@ -78,8 +78,8 @@
 
 | 남은 후보 수 | 현재 처리 |
 |---:|---|
-| 0개 | `MENU_SELECTION`으로 이동한 뒤 방장이 재추천을 선택 |
-| 1개 | 방장이 현재 후보 확정 또는 재추천 선택 |
+| 0개 | `MENU_SELECTION`으로 이동한 뒤 방장이 추천을 선택 |
+| 1개 | 방장이 현재 후보 확정 또는 추천 선택 |
 | 2개 | ACTIVE 그룹원이 Redis 기반 최종 투표 진행 |
 | 3개 이상 | 방장이 남은 후보 중 하나를 직접 선택 |
 
@@ -90,7 +90,7 @@
 | `PUT` | `/api/groups/{groupId}/vote-sessions/{voteSessionId}/menu-candidates/close` | 방장 수동 마감 |
 | `PUT` | `/api/groups/{groupId}/vote-sessions/{voteSessionId}/menu-candidates/{candidateId}/final-vote` | 두 후보 최종 투표 |
 | `PUT` | `/api/groups/{groupId}/vote-sessions/{voteSessionId}/menu-candidates/{candidateId}/final-selection` | 방장 최종 메뉴 선택 |
-| `PUT` | `/api/groups/{groupId}/vote-sessions/{voteSessionId}/menu-candidates/re-recommend` | 후보 0개·1개 상황의 재추천 |
+| `PUT` | `/api/groups/{groupId}/vote-sessions/{voteSessionId}/menu-candidates/re-recommend` | 후보 0개·1개 상황의 추천 |
 
 ### 3.2 구현 방식
 
@@ -137,7 +137,7 @@ DB에서는 세션 행과 후보 행을 잠근 뒤 최종 후보 하나만 `sele
 - `api/.../MenuCandidateController.java`
 - `api/.../FinalMenuVoteExpirationScheduler.java`
 
-## 4. 후보 0개 복구와 재추천
+## 4. 후보 0개 복구와 추천
 
 ### 4.1 변경 전 문제
 
@@ -147,7 +147,7 @@ DB에서는 세션 행과 후보 행을 잠근 뒤 최종 후보 하나만 `sele
 
 ### 4.2 변경한 방식
 
-후보가 0개여도 우선 `MENU_SELECTION`으로 이동시킨다. 이후 방장이 재추천 API를 호출하면 다음 처리를 한 곳에서 수행한다.
+후보가 0개여도 우선 `MENU_SELECTION`으로 이동시킨다. 이후 방장이 추천 API를 호출하면 다음 처리를 한 곳에서 수행한다.
 
 1. 방장 권한 확인
 2. 그룹 ID와 세션 소속 일치 확인
@@ -161,13 +161,13 @@ DB에서는 세션 행과 후보 행을 잠근 뒤 최종 후보 하나만 `sele
 
 ### 4.3 변경 이유
 
-상태 전이와 이벤트 발행을 재추천 API 한 곳에 모으면 자동 마감 로직이 메시지 발행까지 책임지지 않아도 된다. 방장이 화면에서 재추천을 명시적으로 선택한다는 제품 흐름과도 맞는다.
+상태 전이와 이벤트 발행을 추천 API 한 곳에 모으면 자동 마감 로직이 메시지 발행까지 책임지지 않아도 된다. 방장이 화면에서 추천을 명시적으로 선택한다는 제품 흐름과도 맞는다.
 
 기존 후보를 새 후보와 교체하는 방식은 다음 문제를 함께 해결한다.
 
 - 이전 라운드 후보가 화면에 다시 노출되는 문제
 - 동일 `displayOrder` 충돌
-- 재추천 후 지난 후보와 새 후보가 섞이는 문제
+- 추천 후 지난 후보와 새 후보가 섞이는 문제
 
 대신 이전에 노출된 메뉴 ID는 후보 삭제 전에 조회해 추천 제외 목록으로 전달한다. 즉, DB 행은 교체하지만 메뉴 ID는 추천 필터에 사용한다.
 
@@ -205,7 +205,7 @@ AI에 전달하기 전 결정론 후보 풀을 30개에서 250개로 확대했�
 
 ### 5.4 이전 노출 메뉴 제외
 
-추천 생성 전에 같은 세션의 기존 후보 메뉴 ID를 조회하고 `shown` 집합으로 전달한다. 재추천 시 이전에 본 메뉴가 그대로 반복되는 문제를 줄이기 위한 변경이다.
+추천 생성 전에 같은 세션의 기존 후보 메뉴 ID를 조회하고 `shown` 집합으로 전달한다. 추천 시 이전에 본 메뉴가 그대로 반복되는 문제를 줄이기 위한 변경이다.
 
 ### 5.5 멕시코 메뉴 데이터 확장
 
@@ -470,7 +470,7 @@ Spring AMQP의 타입 헤더를 사용해 내부 이벤트를 복원하려면 �
 - 이전 노출 메뉴 제외
 - 후보 풀 250개 전달
 - 카테고리별 우선 분산
-- 후보 0개 재추천 흐름
+- 후보 0개 추천 흐름
 
 ### 12.5 기타
 
@@ -483,7 +483,7 @@ Spring AMQP의 타입 헤더를 사용해 내부 이벤트를 복원하려면 �
 | 파트 | 대표 파일 | 변경 역할 |
 |---|---|---|
 | API 보안 | `SecurityConfig.java` | CORS, WebSocket·API 인증 경계 |
-| API 투표 | `MenuCandidateController.java` | 투표 마감, 최종 투표, 직접 선택, 재추천 |
+| API 투표 | `MenuCandidateController.java` | 투표 마감, 최종 투표, 직접 선택, 추천 |
 | API 상태 | `VoteCurrentStateController.java` | 재연결용 현재 상태 조회 |
 | API 식당 | `StoreSelectionController.java` | 식당 목록과 최종 선택 |
 | API 기록 | `PreviousHistoryDetailResponse.java` | 후보별 최종 집계 응답 |
@@ -493,10 +493,10 @@ Spring AMQP의 타입 헤더를 사용해 내부 이벤트를 복원하려면 �
 | Core 추천 | `MenuRecommendationService.java` | 세션 키워드, 이전 후보 제외, 후보 풀 확대 |
 | Core 점수 | `RecommendationService.java` | 카테고리 다양화 |
 | Core 1차 투표 | `MenuVoteFinalizationService.java` | 최종 집계와 후보 수별 상태 |
-| Core 최종 투표 | `FinalMenuSelectionService.java` | 1·2·3개 이상 후보 처리와 재추천 |
+| Core 최종 투표 | `FinalMenuSelectionService.java` | 1·2·3개 이상 후보 처리와 추천 |
 | Core 식당 | `StoreSelectionService.java` | 조회 권한, 방장 선택, 완료 트랜잭션 |
 | Core 기록 | `PreviousHistoryService.java` | 완료 세션 후보 집계 결합 |
-| DB 후보 | `VoteCandidateRepositoryImpl.java` | 최종 선택과 재추천 후보 교체 |
+| DB 후보 | `VoteCandidateRepositoryImpl.java` | 최종 선택과 추천 후보 교체 |
 | DB 식당 | `StoreRepositoryImpl.java` | 식당 결과 조회와 최종 선택 |
 | DB 세션 | `VoteSessionEntity.java` | `COMPLETED` 전이와 `closedAt` |
 | DB 기록 | `PreviousHistoryRepositoryImpl.java` | 후보·메뉴 QueryDSL 조회 |

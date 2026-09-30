@@ -14,7 +14,7 @@
 | 팀 규모 | 5명 |
 | 담당 | 팀장 · 투표 도메인 설계 및 구현 |
 
-서비스는 **선호 입력 → 메뉴 추천 → 후보별 투표 → 최종 메뉴 선택 또는 재추천 → 주변 식당 선택** 순서로 진행됩니다.
+서비스는 **선호 입력 → 메뉴 추천 → 후보별 투표 → 최종 메뉴 선택 또는 추천 → 주변 식당 선택** 순서로 진행됩니다.
 
 [서비스 시연 보기](docs/assets/demo.mp4) · [시연 흐름 안내](docs/DEMO.md)
 
@@ -26,18 +26,18 @@
 |---|---|
 | 투표 변경·집계 | Redis Hash와 Lua Script로 기존 선택 차감, 새 선택 반영, 집계 갱신을 원자적으로 처리 |
 | 마감·결과 저장 | 마감 스냅샷 고정, MySQL 저장, 커밋 후 Redis 정리와 재시도 경로 구성 |
-| 재추천 연동 | 재추천 상태 전환과 커밋 후 추천 요청 이벤트 발행을 연결 |
+| 추천 요청·비동기 처리 연동 | 추천 상태 전환과 커밋 후 추천 요청 이벤트 발행을 연결 |
 
-재추천의 상태 처리와 이벤트 연결을 맡았으며, 추천 알고리즘·AI 연동·RabbitMQ 구축 등 팀 전체 구현과 담당 범위를 구분합니다. 전체 역할은 하단의 [팀 구성](#팀-구성)에 정리했습니다.
+추천의 상태 처리와 이벤트 연결을 맡았으며, 추천 알고리즘·AI 연동·RabbitMQ 구축 등 팀 전체 구현과 담당 범위를 구분합니다. 전체 역할은 하단의 [팀 구성](#팀-구성)에 정리했습니다.
 
 ## 주요 결과
 
 | 검증 항목 | 결과 |
 |---|---|
-| 투표·마감·재추천 단위 및 Redis 통합 테스트 | **32개 통과**, 실패·오류·스킵 0 |
-| 재추천 HTTP 응답 p95 | 동기 비교 구현 **3,168ms → 비동기 64ms**, 약 **98% 감소** |
+| 투표·마감·추천 단위 및 Redis 통합 테스트 | **32개 통과**, 실패·오류·스킵 0 |
+| 추천 요청의 HTTP 응답 대기시간 p95 | 동기 비교 구현 **3,168ms → 비동기 64ms**, 약 **98% 감소** |
 | 추천 결과 완료 p95 | 동기 **3,165ms** / 비동기 **3,169ms** |
-| 재추천 결과 정합성 | 측정 요청 **600건 모두 정상 처리**, MySQL·Redis 결과 확인 |
+| 추천 결과 정합성 | 측정 요청 **600건 모두 정상 처리**, MySQL·Redis 결과 확인 |
 
 AI 호출 지연 3초·2 req/s·추천 Consumer 8개 조건의 통제 실험입니다. 동기는 동일한 추천 처리를 수행하는 비교용 구현이며, 측정된 효과는 **추천 작업을 기다리는 시간을 HTTP 응답에서 분리한 것**입니다.
 
@@ -85,21 +85,21 @@ AI 호출 지연 3초·2 req/s·추천 Consumer 8개 조건의 통제 실험입�
 
 [마감 서비스](core/src/main/java/com/gm/core/domain/vote/candidate/service/menuvote/MenuVoteFinalizationService.java) · [만료 세션 처리](core/src/main/java/com/gm/core/domain/vote/candidate/service/menuvote/ExpiredMenuVoteFinalizationService.java) · [저장 실패 테스트](core/src/test/java/com/gm/core/domain/vote/candidate/service/menuvote/MenuVoteFinalizationServiceTest.java)
 
-### 3. 재추천 작업의 대기를 HTTP 요청 처리에서 분리하기
+### 3. 추천 작업의 대기를 HTTP 요청 처리에서 분리하기
 
-**문제** — 외부 추천 작업을 요청 안에서 끝까지 기다리면, 추천이 완료될 때까지 HTTP 응답도 반환할 수 없습니다. 재추천 연결에서는 세션의 상태 전환과 추천 작업 시작 시점도 맞춰야 합니다.
+**문제** — 외부 추천 작업을 요청 안에서 끝까지 기다리면, 추천이 완료될 때까지 HTTP 응답도 반환할 수 없습니다. 추천 연결에서는 세션의 상태 전환과 추천 작업 시작 시점도 맞춰야 합니다.
 
-**선택과 이유** — 재추천 요청의 권한·상태를 검증해 `MENU_RECOMMENDING`으로 전환하고, 트랜잭션 커밋 후 `SurveyRequested` 이벤트를 발행하도록 연결했습니다. 이후 기존 RabbitMQ Consumer가 추천을 생성하고 후보와 세션 상태를 저장합니다.
+**선택과 이유** — 추천 요청의 권한·상태를 검증해 `MENU_RECOMMENDING`으로 전환하고, 트랜잭션 커밋 후 `SurveyRequested` 이벤트를 발행하도록 연결했습니다. 이후 기존 RabbitMQ Consumer가 추천을 생성하고 후보와 세션 상태를 저장합니다.
 
 **확인한 결과** — 같은 추천·저장 처리를 사용하는 동기 비교 구현과 현재 비동기 경로를 측정했습니다. 응답 p95는 약 98% 줄었고, 추천 결과 완료 p95는 두 방식 모두 약 3.17초였습니다. 실제 HTTP·MySQL·Redis·RabbitMQ를 사용해 600건의 저장 결과를 확인했습니다.
 
-[재추천 상태·이벤트 연결](core/src/main/java/com/gm/core/domain/vote/candidate/service/finalmenu/FinalMenuSelectionService.java) · [커밋 후 실행](core/src/main/java/com/gm/core/transaction/AfterCommitExecutor.java) · [비교 코드](benchmarks/rerecommend/src/com/gm/benchmark/RerecommendLatencyBenchmark.java) · [측정 보고서](benchmarks/rerecommend/REPORT.md)
+[추천 상태·이벤트 연결](core/src/main/java/com/gm/core/domain/vote/candidate/service/finalmenu/FinalMenuSelectionService.java) · [커밋 후 실행](core/src/main/java/com/gm/core/transaction/AfterCommitExecutor.java) · [비교 코드](benchmarks/rerecommend/src/com/gm/benchmark/RerecommendLatencyBenchmark.java) · [측정 보고서](benchmarks/rerecommend/REPORT.md)
 
 ## 검증 방법과 결과
 
 기능 검증은 **단위 테스트 18개 + 실제 Redis 통합 테스트 14개**로 수행했습니다. 저장 실패 단위 검증과 Redis 통합 검증의 범위는 각각 구분해 기록했습니다.
 
-재추천 비교에서는 요청마다 독립 회원·그룹·세션을 준비하고, 양쪽에 동일한 3초 지연 AI 모의 HTTP 서버를 연결했습니다. 각 방식에서 워밍업 후 100건씩 3회 실행했으며, 아래 수치는 워밍업 60건을 제외한 방식별 전체 300개 표본 기준입니다.
+추천 비교에서는 요청마다 독립 회원·그룹·세션을 준비하고, 양쪽에 동일한 3초 지연 AI 모의 HTTP 서버를 연결했습니다. 각 방식에서 워밍업 후 100건씩 3회 실행했으며, 아래 수치는 워밍업 60건을 제외한 방식별 전체 300개 표본 기준입니다.
 
 | 지표 | 동기 비교 구현 | 비동기 |
 |---|---:|---:|

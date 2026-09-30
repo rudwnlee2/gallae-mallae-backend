@@ -1,8 +1,8 @@
-# 재추천 동기·비동기 비교 실행 계획
+# 추천 동기·비동기 비교 실행 계획
 
 **목표:** 승인된 비교 실험을 구현·실행하고 재현 가능한 측정 근거를 남긴다.
 
-**설계:** 실제 재추천 HTTP API와 인증, MySQL/Redis/RabbitMQ, 추천 서비스와 Listener를 사용한다. AI 포트만 3초 지연 로컬 HTTP 모의 서버에 연결한다. 동기 비교는 테스트 안에서 SurveyRequested를 같은 Listener로 직접 전달하고 새 트랜잭션으로 처리 완료 후 응답한다. 운영 소스는 수정하지 않는다.
+**설계:** 실제 추천 HTTP API와 인증, MySQL/Redis/RabbitMQ, 추천 서비스와 Listener를 사용한다. AI 포트만 3초 지연 로컬 HTTP 모의 서버에 연결한다. 동기 비교는 테스트 안에서 SurveyRequested를 같은 Listener로 직접 전달하고 새 트랜잭션으로 처리 완료 후 응답한다. 운영 소스는 수정하지 않는다.
 
 **구현 위치:** `benchmarks/rerecommend/`의 명시적 Gradle init 스크립트와 테스트 소스. 일반 테스트 실행에는 포함하지 않는다. 현재 미커밋 구현을 측정하므로 현재 작업 트리에서 실행한다.
 
